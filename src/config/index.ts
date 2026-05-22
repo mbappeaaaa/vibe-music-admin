@@ -28,19 +28,22 @@ const getConfig = (key?: string): PlatformConfigs => {
 
 /** 获取项目动态全局配置 */
 export const getPlatformConfig = async (app: App): Promise<undefined> => {
+  // 1. 先设置一个空的 $config, 用于后续的全局配置注入
   app.config.globalProperties.$config = getConfig();
+  // 2. 通过 axios 请求 public/platform-config.json
   return axios({
     method: "get",
     url: `${VITE_PUBLIC_PATH}platform-config.json`
   })
     .then(({ data: config }) => {
+      // 3. 合并配置到 Vue 全局属性
       let $config = app.config.globalProperties.$config;
       // 自动注入系统配置
       if (app && $config && typeof config === "object") {
         $config = Object.assign($config, config);
         app.config.globalProperties.$config = $config;
         // 设置全局配置
-        setConfig($config);
+        setConfig($config); // 保存到本地模块变量
       }
       return $config;
     })

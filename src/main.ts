@@ -1,4 +1,6 @@
+// 引入App.vue组件
 import App from "./App.vue";
+// 引入路由模块
 import router from "./router";
 import { setupStore } from "@/store";
 import { getPlatformConfig } from "./config";
@@ -17,15 +19,17 @@ import "./style/reset.scss";
 import "./style/index.scss";
 // 一定要在main.ts中导入tailwind.css，防止vite每次hmr都会请求src/style/index.scss整体css文件导致热更新慢的问题
 import "./style/tailwind.css";
+// 导入element-plus样式
 import "element-plus/dist/index.css";
 // 导入字体图标
 import "./assets/iconfont/iconfont.js";
 import "./assets/iconfont/iconfont.css";
-
+// 创建Vue实例app
 const app = createApp(App);
 
 // 自定义指令
 import * as directives from "@/directives";
+// 注册自定义指令
 Object.keys(directives).forEach(key => {
   app.directive(key, (directives as { [key: string]: Directive })[key]);
 });
@@ -54,9 +58,13 @@ app.use(VueTippy);
 
 getPlatformConfig(app).then(async config => {
   setupStore(app);
+  // 注册挂载路由
   app.use(router);
+  // 等待路由加载完成
   await router.isReady();
+  // 注册挂载响应式存储插件
   injectResponsiveStorage(app, config);
+  // 注册挂载element-plus插件
   app.use(MotionPlugin).use(useElementPlus).use(Table);
   // .use(PureDescriptions)
   app.use(useEcharts);
